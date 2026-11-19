@@ -267,9 +267,20 @@ body.light-mode #modoVisual{background:#fff;color:#1744b5;border-color:#dbe6f8}
 <div class="actions">
 <button id="save">Salvar orçamento no celular</button>
 <button id="sharePdf" class="secondary">Compartilhar Orçamento</button><button id="shareInvoice" class="secondary">Compartilhar Fatura</button>
+<button id="executionPdf" type="button" class="secondary">PDF de serviços (interno)</button>
 <button id="new" class="secondary">Novo orçamento</button>
 <button id="backup" class="secondary">Fazer backup</button>
 <button id="restore" class="secondary">Restaurar backup</button>
+<dialog id="executionDialog" style="width:min(520px,92vw);border:1px solid #8c99aa;border-radius:12px;padding:20px">
+<h2>Lista interna de execução</h2>
+<p>Selecione os serviços que deseja imprimir.</p>
+<div id="executionOptions"></div>
+<p id="executionStatus" role="status" class="small"></p>
+<div class="actions">
+<button id="executionGenerate" type="button">Gerar PDF sem valores</button>
+<button id="executionCancel" type="button" class="secondary">Cancelar</button>
+</div>
+</dialog>
 <input id="backupFile" type="file" accept=".json,application/json" class="hidden" aria-label="Selecionar arquivo de backup">
 </div><p id="notice"></p>
 <p class="small">O backup inclui todos os orçamentos salvos, com dados, valores e fotos anexadas. Guarde o arquivo JSON fora do celular, por exemplo no Google Drive ou computador. Para recuperar, use “Restaurar backup”. A restauração acrescenta os registros ao histórico e atualiza os que tiverem o mesmo identificador, sem apagar os demais.</p>
@@ -540,6 +551,118 @@ async function gerarPDF(compartilhar=false,tipo="orcamento"){
 $('sharePdf').onclick=()=>gerarPDF(true);
 
 $('shareInvoice').onclick=()=>gerarPDF(true,'fatura');
+
+$('executionPdf').onclick=()=>{
+ const record=collect();
+ const services=record.items.map(item=>String(item.desc||'').trim()).filter(Boolean);
+ const options=$('executionOptions');
+ options.replaceChildren();
+ $('executionStatus').textContent='';
+ if(!services.length){
+  $('notice').textContent='Adicione os serviços na seção Peças e mão de obra antes de gerar a lista de execução.';
+  return;
+ }
+ for(const description of services){
+  const label=document.createElement('label');
+  label.style.cssText='display:flex;align-items:flex-start;gap:10px;margin:12px 0;font-size:14px';
+  const checkbox=document.createElement('input');
+  checkbox.type='checkbox';
+  checkbox.checked=true;
+  checkbox.style.cssText='width:20px;height:20px;flex:0 0 20px;margin:0';
+  checkbox.value=description;
+  const text=document.createElement('span');
+  text.textContent=description;
+  label.append(checkbox,text);
+  options.append(label);
+ }
+ $('executionDialog').showModal();
+};
+$('executionCancel').onclick=()=>$('executionDialog').close();
+$('executionGenerate').onclick=()=>{
+ const services=Array.from($('executionOptions').querySelectorAll('input:checked'),input=>input.value);
+ if(!services.length){
+  $('executionStatus').textContent='Selecione pelo menos um serviço.';
+  return;
+ }
+ if(!gerarPDFExecucao(collect(),services))return;
+ $('executionDialog').close();
+};
+function gerarPDFExecucao(record,services){
+ if(!window.jspdf?.jsPDF){
+  $('executionStatus').textContent='Biblioteca PDF indisponível. Conecte à internet e tente novamente.';
+  return false;
+ }
+ try{
+  const doc=new window.jspdf.jsPDF({unit:'mm',format:'a4'});
+  const margin=15, width=180, bottom=277, lineHeight=5;
+  const f=record.fields||{};
+  let y;
+  function pageHeader(){
+   doc.setTextColor(20);
+   doc.setDrawColor(160);
+   doc.setLineWidth(.25);
+   doc.setFont('helvetica','bold');
+   doc.setFontSize(15);
+   doc.text('MECÂNICA G3',margin,17);
+   doc.setFontSize(11);
+   doc.text('LISTA DE EXECUÇÃO - USO INTERNO',margin,25);
+   doc.setFont('helvetica','normal');
+   doc.setFontSize(9);
+   y=33;
+   const identification=[
+    ['Cliente',f.cliente],['Veículo',f.veiculo],['Placa',f.placa],['Km',f.km]
+   ].filter(([,value])=>String(value||'').trim()).map(([label,value])=>label+': '+value);
+   // Limita a identificação para deixar espaço aos serviços em todas as páginas.
+   const lines=doc.splitTextToSize(identification.join(' | '),width).slice(0,5);
+   for(const line of lines){doc.text(line,margin,y);y+=4.5}
+   doc.text('Emissão: '+new Date().toLocaleString('pt-BR'),margin,y);
+   y+=7;
+   doc.line(margin,y,margin+width,y);
+   y+=8;
+   doc.setFontSize(10);
+   doc.text('Marque um X no quadrado ao concluir cada serviço.',margin,y);
+   y+=10;
+  }
+  function newPage(){doc.addPage();pageHeader()}
+  pageHeader();
+  for(const description of services){
+   doc.setFont('helvetica','normal');
+   doc.setFontSize(11);
+   const lines=doc.splitTextToSize(String(description),width-13);
+   let offset=0;
+   while(offset<lines.length){
+    if(y+8>bottom)newPage();
+    const capacity=Math.max(1,Math.floor((bottom-y-3)/lineHeight));
+    const chunk=lines.slice(offset,offset+capacity);
+    if(offset===0){doc.setDrawColor(70);doc.rect(margin,y-3.5,5,5)}
+    doc.text(chunk,margin+10,y);
+    y+=chunk.length*lineHeight+5;
+    offset+=chunk.length;
+    if(offset<lines.length)newPage();
+   }
+   doc.setDrawColor(210);
+   doc.line(margin+10,y-2,margin+width,y-2);
+   y+=3;
+  }
+  const pages=doc.internal.getNumberOfPages();
+  for(let page=1;page<=pages;page++){
+   doc.setPage(page);
+   doc.setTextColor(90);
+   doc.setFont('helvetica','normal');
+   doc.setFontSize(8);
+   doc.text('CONTROLE INTERNO DA OFICINA',margin,288);
+   doc.text('Página '+page+' de '+pages,195,288,{align:'right'});
+  }
+  const plate=String(f.placa||'sem_placa').replace(/[^a-z0-9]/gi,'_');
+  doc.save('servicos_internos_g3_'+plate+'.pdf');
+  $('notice').textContent='Lista interna gerada. Abra o PDF baixado para imprimir e marcar os serviços concluídos.';
+  return true;
+ }catch(error){
+  $('executionStatus').textContent='Erro ao gerar lista: '+error.message;
+  return false;
+ }
+}
+
 $('new').onclick=()=>{if(!confirm('Começar um orçamento novo? Salve antes se precisar manter o atual.'))return;fields.forEach(f=>$(f).value=f==='desconto'?'0':f==='status'?'Pendente':'');$('items').innerHTML='';photos=[];defectPhotos=[];arrivalPhotos=[];$('arrivalNotes').value='';$('arrivalArea').selectedIndex=0;showArrivalPanel(false);setArrivalPhotoStatus();renderPhotos();currentId=null;addItem();$('notice').textContent='Novo orçamento.'};
 addItem();renderPhotos();loadRecords();
 if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(console.warn))}
