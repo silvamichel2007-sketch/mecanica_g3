@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#10192e">
-<title>Mecânica G3</title><link rel="manifest" href="./manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Mecânica G3"><link rel="apple-touch-icon" href="./icon-192.png">
+<title>Mecânica G3</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#10192e">
 <style>
 :root{--navy:#17324d;--blue:#176b87;--bg:#f3f6f8;--line:#d7e0e6;--muted:#617381}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);font:15px system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#17232d}
@@ -141,24 +141,18 @@ body.light-mode #modoVisual{background:#fff;color:#1744b5;border-color:#dbe6f8}
 @media(max-width:560px){header{margin:8px 8px 0}.card{padding:14px}}
 }
 
-/* Ajuste apenas da tela: o PDF e a impressão permanecem inalterados. */
-@media screen {
- header .header-info p, header .pix-header span {display:none!important}
- header .pix-header {max-width:none}
- #g3CloudPanel.g3-connected {padding:12px 16px;border-top-width:3px}
- #g3CloudPanel.g3-connected h2 {display:none}
- #g3CloudPanel.g3-connected #g3CloudStatus {margin:0;color:#55edbc;font-weight:650}
- #g3CloudPanel.g3-connected:not(.g3-expanded) .grid,
- #g3CloudPanel.g3-connected:not(.g3-expanded) .actions,
- #g3CloudPanel.g3-connected:not(.g3-expanded) > p.small:not(#g3CloudStatus) {display:none!important}
- #g3CloudPanel.g3-connected #g3ManageAccount {display:inline-block!important;margin-top:8px;padding:6px 10px;font-size:12px;background:#26364e;box-shadow:none}
- body.light-mode #g3CloudPanel.g3-connected #g3CloudStatus {color:#087f5d}
-}
-</style><script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script></head>
+/* Checklist interno Black Neon */
+#g3Checklist .check-group{margin:12px 0;padding:12px;border:1px solid #3c5475;border-radius:12px;background:rgba(9,18,34,.55)}
+#g3Checklist .check-group h3{margin:0 0 10px;font-size:14px;color:#36d6ff}
+#g3Checklist .check-row{display:flex;align-items:center;gap:10px;padding:7px 2px;color:inherit;font-size:14px}
+#g3Checklist .check-row input{width:19px;height:19px;flex:0 0 19px;accent-color:#19d7ab;margin:0}
+#g3Checklist .check-progress{font-weight:700;color:#19d7ab;margin:10px 0}
+#g3Checklist textarea{min-height:70px}
+@media print{#g3Checklist{display:none!important}}
+</style><script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script></head>
 <body>
 <header><div class="header-layout"><div class="header-info"><h1>Mecânica G3</h1><button type="button" id="modoVisual" class="no-print" aria-label="Alternar modo claro e escuro">☀ Modo claro</button><p>Rua Luiz Ramos Palma, 21 · Cotia – SP</p><p>CNPJ: 32.334.677/0001-52</p><p>Telefone / WhatsApp: (11) 96905-8242</p><p>PIX (celular): 11969058242</p><p>Orçamento · Diagnóstico técnico · Registro de imagens</p></div><div class="pix-header"><img alt="QR Code PIX da Mecânica G3" src="data:image/png;base64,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"><span><strong>Pague por PIX</strong><br>Recebedor: Michel da Silva Santos<br>Leia o QR Code com o aplicativo do seu banco.<br>Chave PIX (celular): (11) 96905-8242</span></div></div></header>
 <main>
-<section class="card no-print" id="g3CloudPanel"><h2>Sincronização dos três celulares</h2><p class="small" id="g3CloudStatus">Aguardando configuração do Firebase.</p><button id="g3ManageAccount" type="button" style="display:none" aria-expanded="false">Gerenciar conta</button><div class="grid"><div><label>E-mail da oficina</label><input id="g3Email" type="email" autocomplete="username" placeholder="email@exemplo.com"></div><div><label>Senha</label><input id="g3Password" type="password" autocomplete="current-password" placeholder="Senha da conta"></div></div><div class="actions"><button id="g3Login" type="button">Entrar e sincronizar</button><button id="g3Logout" type="button" class="secondary">Sair</button><button id="g3ImportLocal" type="button" class="secondary">Enviar orçamentos antigos deste aparelho</button></div><p class="small">Os dados compartilhados ficam na nuvem. Use a mesma conta nos três aparelhos. A importação de registros antigos é opcional e deve ser feita uma vez por aparelho, depois de conferir os dados.</p></section>
 <section class="card">
 <h2>1. Cliente e veículo</h2>
 <div class="grid">
@@ -185,6 +179,14 @@ body.light-mode #modoVisual{background:#fff;color:#1744b5;border-color:#dbe6f8}
 <div><label>Validade do orçamento</label><input id="validade" placeholder="Ex.: 7 dias"></div>
 </div>
 <p>Total do orçamento</p><div class="total" id="total">R$ 0,00</div>
+</section>
+<section class="card no-print" id="g3Checklist">
+<h2>Checklist interno da oficina</h2>
+<p class="small">Uso exclusivo da Mecânica G3. Este checklist é salvo com o orçamento, mas não aparece no PDF de orçamento nem na fatura.</p>
+<div class="check-progress" id="g3CheckProgress" aria-live="polite">0 verificações concluídas</div>
+<div id="g3CheckGroups"></div>
+<label for="g3CheckObs">Observações internas do checklist</label>
+<textarea id="g3CheckObs" placeholder="Registre detalhes da inspeção, pendências e conferências de entrega..."></textarea>
 </section>
 <section class="card no-print" id="centroCustosG3">
 <h2>Centro de Custos (uso interno da oficina)</h2>
@@ -215,7 +217,6 @@ body.light-mode #modoVisual{background:#fff;color:#1744b5;border-color:#dbe6f8}
 </section>
 <section class="card no-print">
 <h2>6. Salvar e gerar documento</h2>
-<p class="small" id="g3DraftStatus" role="status">Preparando rascunho automático...</p>
 <div class="actions">
 <button id="save">Salvar orçamento no celular</button>
 <button id="sharePdf" class="secondary">Compartilhar Orçamento</button><button id="shareInvoice" class="secondary">Compartilhar Fatura</button>
@@ -271,7 +272,7 @@ function renderRecords(){
  const matches=records.filter(r=>!query||normalizePlate(r.fields?.placa).includes(query));
  $('searchCount').textContent=query?`${matches.length} orçamento(s) encontrado(s) para a pesquisa.`:`${records.length} orçamento(s) salvo(s). Digite a placa para filtrar.`;
  if(!matches.length){list.textContent=query?'Nenhum orçamento encontrado para essa placa.':'Nenhum orçamento salvo ainda.';return}
- matches.forEach(r=>{const d=document.createElement('div');d.className='saved';const title=document.createElement('div');title.innerHTML=`<strong>${escapeHtml(r.fields.cliente||'Sem nome')} · ${escapeHtml(r.fields.veiculo||'Sem veículo')}</strong>${escapeHtml(r.fields.placa||'Sem placa')} · ${money(r.total)} · ${escapeHtml(r.fields.status||'')}`;const b=document.createElement('button');b.textContent='Abrir';b.onclick=()=>{apply(r);window.scrollTo({top:0,behavior:'smooth'})};const del=document.createElement('button');del.textContent='Excluir';del.className='danger';del.onclick=()=>window.g3DeleteRecord?.(r);d.append(title,b,del);list.append(d)})
+ matches.forEach(r=>{const d=document.createElement('div');d.className='saved';const title=document.createElement('div');title.innerHTML=`<strong>${escapeHtml(r.fields.cliente||'Sem nome')} · ${escapeHtml(r.fields.veiculo||'Sem veículo')}</strong>${escapeHtml(r.fields.placa||'Sem placa')} · ${money(r.total)} · ${escapeHtml(r.fields.status||'')}`;const b=document.createElement('button');b.textContent='Abrir';b.onclick=()=>{apply(r);window.scrollTo({top:0,behavior:'smooth'})};d.append(title,b);list.append(d)})
 }
 $('searchPlate').addEventListener('input',renderRecords);
 async function loadRecords(){try{const db=await openDB();records=await new Promise((res,rej)=>{const q=db.transaction('orcamentos').objectStore('orcamentos').getAll();q.onsuccess=()=>res(q.result.sort((a,b)=>b.id.localeCompare(a.id)));q.onerror=()=>rej(q.error)});renderRecords()}catch(e){$('savedList').textContent='Não foi possível acessar o armazenamento deste navegador.'}}
@@ -325,14 +326,14 @@ async function gerarPDF(compartilhar=false,tipo="orcamento"){
   calc();
   const r=collect(),f=r.fields,doc=new window.jspdf.jsPDF({unit:'mm',format:'a4'});
   const W=210,M=15,maxW=W-2*M;let y=44;
-  // PDF econômico: fundo branco e texto escuro, independente do tema da tela.
-  const ink=[0,0,0],muted=[65,65,65],cyan=[30,30,30],purple=[90,90,90],green=[0,0,0];
+  const ink=[232,241,255],muted=[170,190,216],cyan=[0,207,255],purple=[157,112,255],green=[42,234,169];
   const rgb=c=>doc.setTextColor(...c);
   const pageBase=()=>{
-   doc.setFillColor(255,255,255);doc.rect(0,0,210,297,'F');
-   doc.setFillColor(255,255,255);doc.rect(0,0,210,40,'F');
-   doc.setDrawColor(160,160,160);doc.setLineWidth(.2);doc.line(M,40,W-M,40);
-   doc.setDrawColor(180,180,180);doc.line(15,287,195,287);
+   doc.setFillColor(11,17,31);doc.rect(0,0,210,297,'F');
+   doc.setFillColor(17,27,47);doc.rect(0,0,210,40,'F');
+   doc.setFillColor(...cyan);doc.rect(0,39,112,1.1,'F');
+   doc.setFillColor(...purple);doc.rect(112,39,98,1.1,'F');
+   doc.setDrawColor(48,67,95);doc.line(15,287,195,287);
    rgb(muted);doc.setFont('helvetica','normal');doc.setFontSize(7);
    doc.text('MECÂNICA G3  |  DOCUMENTO DIGITAL',15,292);
    doc.text('Página '+doc.internal.getNumberOfPages(),195,292,{align:'right'});
@@ -352,7 +353,7 @@ async function gerarPDF(compartilhar=false,tipo="orcamento"){
    const lines=doc.splitTextToSize(String(value),maxW-8);
    const h=8+Math.max(1,lines.length)*4.3;
    next(h+1);
-   doc.setFillColor(255,255,255);doc.roundedRect(M,y,maxW,h,2,2,'F');
+   doc.setFillColor(19,30,51);doc.roundedRect(M,y,maxW,h,2,2,'F');
    rgb(cyan);doc.setFont('helvetica','bold');doc.setFontSize(8);
    doc.text(label.toUpperCase(),M+3,y+4);
    rgb(ink);doc.setFont('helvetica','normal');doc.setFontSize(9);
@@ -361,13 +362,13 @@ async function gerarPDF(compartilhar=false,tipo="orcamento"){
   };
   const section=t=>{
    next(16);y+=2;
-   doc.setFillColor(255,255,255);doc.roundedRect(M,y,maxW,10,2,2,'F');
-   doc.setDrawColor(160,160,160);doc.setLineWidth(.2);doc.line(M,y+10,W-M,y+10);
+   doc.setFillColor(25,39,66);doc.roundedRect(M,y,maxW,10,2,2,'F');
+   doc.setFillColor(...purple);doc.rect(M,y,2,10,'F');
    rgb(ink);doc.setFont('helvetica','bold');doc.setFontSize(10);
    doc.text(t,M+5,y+6.7);y+=13;
   };
   // Cabeçalho comum aos dois documentos. A conversão evita falhas com PNG no jsPDF.
-  doc.setFillColor(255,255,255);doc.rect(0,0,W,39,'F');
+  doc.setFillColor(17,27,47);doc.rect(0,0,W,39,'F');
   rgb(cyan);doc.setFont('helvetica','bold');doc.setFontSize(17);
   doc.text('MECÂNICA G3',M,10);
   rgb(ink);doc.setFont('helvetica','normal');doc.setFontSize(7.4);
@@ -384,7 +385,7 @@ async function gerarPDF(compartilhar=false,tipo="orcamento"){
   const qr=await imagemParaJpeg(qrSrc);
   doc.setFillColor(255,255,255);doc.roundedRect(122,5,29,29,2,2,'F');
   doc.addImage(qr.data,'JPEG',124,7,25,25);
-  doc.setFont('helvetica','bold');doc.setFontSize(8.1);rgb(ink);
+  doc.setFont('helvetica','bold');doc.setFontSize(8.1);doc.setTextColor(255,255,255);
   doc.text('PAGUE POR PIX',155,9);
   doc.setFont('helvetica','normal');doc.setFontSize(6.5);
   doc.text('Recebedor:',155,14);
@@ -408,46 +409,34 @@ async function gerarPDF(compartilhar=false,tipo="orcamento"){
     }catch(e){throw new Error('Falha na foto '+(ph.name||i+1)+': '+e.message)}
    }
    // Quadros menores e adaptáveis à página; o título fica sempre junto às fotos.
-   const boxH=39, rowGap=2, photoH=26;
-   next(15+boxH);
+   const boxH=51, rowGap=3, photoH=35;
+   next(16+boxH);
    section(title);
    for(let i=0;i<prepared.length;i+=2){
     if(i>0)next(boxH+rowGap);
     const top=y;
     prepared.slice(i,i+2).forEach((v,j)=>{
      const x=M+j*92;
-     doc.setFillColor(255,255,255);doc.setDrawColor(180,180,180);
+     doc.setFillColor(19,30,51);doc.setDrawColor(...cyan);
      doc.setLineWidth(.3);doc.roundedRect(x,top,88,boxH,2,2,'FD');
      doc.setFillColor(255,255,255);doc.roundedRect(x+3,top+3,82,photoH,1,1,'F');
      const scale=Math.min(82/v.im.width,photoH/v.im.height);
      const iw=v.im.width*scale,ih=v.im.height*scale;
      doc.addImage(v.im.data,'JPEG',x+(88-iw)/2,top+3+(photoH-ih)/2,iw,ih);
-     doc.setDrawColor(180,180,180);doc.line(x+3,top+31,x+85,top+31);
+     doc.setDrawColor(60,85,122);doc.line(x+3,top+40,x+85,top+40);
      rgb(ink);doc.setFont('helvetica','bold');doc.setFontSize(7.5);
      const caption=doc.splitTextToSize(v.ph.caption||v.ph.name||('Foto '+(i+j+1)),80).slice(0,2);
-     caption.forEach((t,k)=>doc.text(t,x+4,top+34.5+k*3.2));
+     caption.forEach((t,k)=>doc.text(t,x+4,top+44+k*3.5));
     });
     y=top+boxH+rowGap;
    }
   };
-  // Identificação compacta apenas no documento; campos completos quebram linha.
-  const identityRows=[
-   [['Data',r.date,38],['Cliente',f.cliente,74],['Telefone',f.telefone,68]],
-   [['Veículo',f.veiculo,82],['Ano',f.ano,20],['Placa',f.placa,32],['Km',f.km,46]]
-  ];
-  for(const row of identityRows){
-   doc.setFont('helvetica','normal');doc.setFontSize(8.5);
-   const cells=row.map(([label,value,width])=>({label,width,lines:doc.splitTextToSize(String(value||'—'),width-6)}));
-   const h=7+Math.max(...cells.map(c=>c.lines.length))*4;
-   next(h+1);doc.setFillColor(255,255,255);doc.roundedRect(M,y,maxW,h,1,1,'F');
-   let x=M;
-   for(const c of cells){
-    rgb(cyan);doc.setFont('helvetica','bold');doc.setFontSize(7);doc.text(c.label.toUpperCase(),x+3,y+3.5);
-    rgb(ink);doc.setFont('helvetica','normal');doc.setFontSize(8.5);
-    c.lines.forEach((t,i)=>doc.text(t,x+3,y+8+i*4));x+=c.width;
-   }
-   y+=h+1;
-  }
+  line('Data',r.date);section('Cliente e veículo');
+  for(const [k,l] of [['cliente','Cliente'],['telefone','Telefone'],['veiculo','Veículo'],['ano','Ano'],['placa','Placa'],['km','Quilometragem']])line(l,f[k]);
+  section('Diagnóstico e observações');
+  for(const [k,l] of [['relato','Defeito relatado pelo cliente'],['diagnostico','Diagnóstico / testes realizados (ex.: osciloscópio)'],['recomendacao','Recomendação / serviço proposto']])line(l,f[k]);
+  // Fotos do defeito imediatamente após a recomendação, antes das peças.
+  await imageGroup('FOTOS ANTES DO SERVIÇO',r.defectPhotos);
   section('Peças e mão de obra');
   for(const it of r.items){
    next(7);const desc=doc.splitTextToSize(it.desc||'Item',maxW-43);
@@ -459,12 +448,9 @@ async function gerarPDF(compartilhar=false,tipo="orcamento"){
    }y+=1;
   }
   line('Desconto (R$)',f.desconto);next(19);
-  doc.setFillColor(255,255,255);doc.roundedRect(M,y-6,maxW,17,3,3,'F');
+  doc.setFillColor(17,56,54);doc.roundedRect(M,y-6,maxW,17,3,3,'F');
   rgb(green);doc.setFont('helvetica','bold');doc.setFontSize(15);
   doc.text('TOTAL: '+money(r.total).replace(/\u00a0/g,' '),M+5,y+5);y+=19;
-  section('Diagnóstico e observações');
-  for(const [k,l] of [['relato','Defeito relatado pelo cliente'],['diagnostico','Diagnóstico / testes realizados (ex.: osciloscópio)'],['recomendacao','Recomendação / serviço proposto']])line(l,f[k]);
-  await imageGroup('FOTOS ANTES DO SERVIÇO',r.defectPhotos);
   await imageGroup('FOTOS APÓS O SERVIÇO EXECUTADO',r.photos);
   section('Condições');
   for(const [k,l] of [['validade','Validade'],['status','Situação'],['garantia','Garantia']])line(l,f[k]);
@@ -535,117 +521,40 @@ if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.se
  sync();refresh();
 })();
 </script>
+
 <script>
-/* MECÂNICA G3 - sincronização Firebase Realtime Database.
-   Preencha somente os dados públicos do projeto Firebase (não coloque senhas aqui).
-   A segurança real é feita nas regras do banco e na autenticação. */
-const G3_FIREBASE_CONFIG = {
-  apiKey: "AIzaSyBvR-RCpRIIVl5-81yTpvlQC_24Dwg_sUU",
-  authDomain: "orcamento-f27b1.firebaseapp.com",
-  databaseURL: "https://orcamento-f27b1-default-rtdb.firebaseio.com",
-  projectId: "orcamento-f27b1",
-  storageBucket: "orcamento-f27b1.firebasestorage.app",
-  messagingSenderId: "931155794044",
-  appId: "1:931155794044:web:7d535165237e5e531a11f9"
-};
+/* Checklist independente: não é incluído na geração de PDFs. */
 (function(){
- const status=document.getElementById('g3CloudStatus');
- const cloudPanel=document.getElementById('g3CloudPanel');
- const manageAccount=document.getElementById('g3ManageAccount');
- manageAccount.addEventListener('click',()=>{
-   const expanded=cloudPanel.classList.toggle('g3-expanded');
-   manageAccount.textContent=expanded?'Fechar opções':'Gerenciar conta';
-   manageAccount.setAttribute('aria-expanded',String(expanded));
+ const groups=[
+  ['Entrada e identificação',['Dados do veículo conferidos','Placa e quilometragem registradas','Estado geral e avarias de entrada verificados','Itens e pertences do cliente conferidos']],
+  ['Inspeção mecânica',['Nível de óleo do motor','Líquido de arrefecimento e vazamentos','Freios e fluido de freio','Pneus e calibragem','Suspensão e direção','Bateria e sistema de carga','Iluminação e sinalização']],
+  ['Diagnóstico e execução',['Reclamação do cliente conferida','Testes e diagnóstico registrados','Fotos antes do serviço anexadas','Serviço executado e conferido','Teste de funcionamento realizado','Fotos após o serviço anexadas']],
+  ['Entrega',['Ferramentas e peças removidas conferidas','Área de trabalho e veículo revisados','Teste final e pendências conferidos','Cliente orientado sobre o serviço']]
+ ];
+ const root=document.getElementById('g3CheckGroups');
+ const names=[];
+ groups.forEach(([heading,items])=>{
+  const div=document.createElement('div');div.className='check-group';
+  const h=document.createElement('h3');h.textContent=heading;div.appendChild(h);
+  items.forEach(name=>{
+   names.push(name);const lab=document.createElement('label');lab.className='check-row';
+   const input=document.createElement('input');input.type='checkbox';input.dataset.check=name;
+   const span=document.createElement('span');span.textContent=name;
+   lab.append(input,span);div.appendChild(lab);
+  });root.appendChild(div);
  });
- const configured=Object.values(G3_FIREBASE_CONFIG).every(x=>x&&!x.startsWith('COLE_'));
- let auth=null, db=null, unsubscribe=null, user=null;
- const inform=msg=>{status.textContent=msg;document.getElementById('notice').textContent=msg};
- const requireLogin=()=>{if(!user)throw new Error('Entre com o e-mail e a senha para acessar os dados compartilhados.')};
- // Impede salvar registros locais inadvertidamente na versão compartilhada.
- saveRecord=async function(){
-   requireLogin();
-   const r=collect();
-   const encoded=JSON.stringify(r);
-   if(new Blob([encoded]).size>8*1024*1024)throw new Error('Orçamento com fotos muito grandes (limite de 8 MB). Reduza as fotos antes de salvar.');
-   await db.ref('oficinas/'+user.uid+'/orcamentos/'+r.id).set(r);
-   currentId=r.id;inform('Orçamento sincronizado com os três celulares.');
- };
- loadRecords=async function(){if(!user){records=[];renderRecords()}};
- window.g3DeleteRecord=async function(r){
-   try{requireLogin();if(!confirm('Excluir definitivamente o orçamento de '+(r.fields?.cliente||'cliente')+'? A exclusão será sincronizada nos três celulares.'))return;
-   await db.ref('oficinas/'+user.uid+'/orcamentos/'+r.id).remove();
-   if(currentId===r.id){currentId=null;document.getElementById('new').click()}
-   inform('Orçamento excluído em todos os aparelhos.');}catch(e){inform('Erro ao excluir: '+e.message)}
- };
- // Backup sempre a partir dos registros atualmente sincronizados.
- backupRecords=async function(){requireLogin();const payload={app:'Mecanica G3 - Orcamentos',formatVersion:1,exportedAt:new Date().toISOString(),records};const blob=new Blob([JSON.stringify(payload)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='backup_mecanica_g3_'+new Date().toISOString().slice(0,10)+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),60000);inform('Backup dos registros sincronizados gerado.')};
- restoreRecords=async function(file){requireLogin();const data=JSON.parse(await file.text());if(data.app!=='Mecanica G3 - Orcamentos'||data.formatVersion!==1||!Array.isArray(data.records))throw new Error('Backup inválido.');if(!confirm('Importar '+data.records.length+' registros para a nuvem? Registros com o mesmo ID serão substituídos.'))return;for(const r of data.records){if(!r?.id||!r.fields)throw new Error('Registro inválido no backup.');await db.ref('oficinas/'+user.uid+'/orcamentos/'+r.id).set(r)}inform('Importação concluída: '+data.records.length+' registros.')};
- document.getElementById('g3Login').onclick=async()=>{try{if(!configured)throw new Error('Configure o Firebase no arquivo HTML antes de entrar.');await auth.signInWithEmailAndPassword(document.getElementById('g3Email').value.trim(),document.getElementById('g3Password').value);document.getElementById('g3Password').value=''}catch(e){inform('Não foi possível entrar: '+e.message)}};
- document.getElementById('g3Logout').onclick=async()=>{if(auth)await auth.signOut()};
- document.getElementById('g3ImportLocal').onclick=async()=>{try{requireLogin();const localDB=await openDB();const old=await new Promise((resolve,reject)=>{const req=localDB.transaction('orcamentos').objectStore('orcamentos').getAll();req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)});localDB.close();if(!old.length){inform('Não há orçamentos antigos neste navegador.');return}if(!confirm('Enviar '+old.length+' orçamentos antigos para a nuvem? Registros com o mesmo identificador serão substituídos.'))return;for(const r of old)await db.ref('oficinas/'+user.uid+'/orcamentos/'+r.id).set(r);inform(old.length+' orçamentos antigos enviados.')}catch(e){inform('Erro na importação: '+e.message)}};
- // Não permite consultar dados locais quando desconectado.
- records=[];renderRecords();
- document.getElementById('save').disabled=true;
- if(!configured){inform('Firebase ainda não configurado. Consulte o guia de instalação.');return}
- try{
-   firebase.initializeApp(G3_FIREBASE_CONFIG);auth=firebase.auth();db=firebase.database();
-   auth.onAuthStateChanged(u=>{
-     if(unsubscribe){unsubscribe();unsubscribe=null}
-     user=u;records=[];renderRecords();document.getElementById('save').disabled=!u;
-     cloudPanel.classList.toggle('g3-connected',!!u);
-     cloudPanel.classList.remove('g3-expanded');
-     manageAccount.textContent='Gerenciar conta';
-     manageAccount.setAttribute('aria-expanded','false');
-     if(!u){inform('Entre para acessar os orçamentos compartilhados.');return}
-     inform('Conectado. Carregando dados da oficina...');
-     const ref=db.ref('oficinas/'+u.uid+'/orcamentos');
-     const cb=snap=>{records=Object.values(snap.val()||{}).sort((a,b)=>String(b.id).localeCompare(String(a.id)));renderRecords();status.textContent='Conectado e sincronizado: '+records.length+' orçamento(s).'};
-     const err=e=>inform('Falha de sincronização: '+e.message);
-     ref.on('value',cb,err);unsubscribe=()=>ref.off('value',cb);
-   });
- }catch(e){inform('Falha na configuração do Firebase: '+e.message)}
-})();
-</script>
-<script>
-/* G3 2026: fotos compactadas e rascunho local independente do Firebase. */
-(function(){
- const DRAFT_DB='G3RascunhosSeguros', DRAFT_STORE='rascunhos', DRAFT_KEY='atual';
- const LIMIT=8*1024*1024, TARGET=7.2*1024*1024;
- let timer=null, saving=false, restoring=false, dirty=false, savedSnapshot='';
- const indicator=document.getElementById('g3DraftStatus');
- function message(t){if(indicator)indicator.textContent=t}
- function draftDB(){return new Promise((resolve,reject)=>{const q=indexedDB.open(DRAFT_DB,1);q.onupgradeneeded=()=>q.result.createObjectStore(DRAFT_STORE);q.onsuccess=()=>resolve(q.result);q.onerror=()=>reject(q.error)})}
- async function draftPut(value){const db=await draftDB();try{await new Promise((resolve,reject)=>{const tx=db.transaction(DRAFT_STORE,'readwrite');tx.objectStore(DRAFT_STORE).put(value,DRAFT_KEY);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error)})}finally{db.close()}}
- async function draftGet(){const db=await draftDB();try{return await new Promise((resolve,reject)=>{const q=db.transaction(DRAFT_STORE).objectStore(DRAFT_STORE).get(DRAFT_KEY);q.onsuccess=()=>resolve(q.result);q.onerror=()=>reject(q.error)})}finally{db.close()}}
- async function draftClear(){const db=await draftDB();try{await new Promise((resolve,reject)=>{const tx=db.transaction(DRAFT_STORE,'readwrite');tx.objectStore(DRAFT_STORE).delete(DRAFT_KEY);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error)})}finally{db.close()}}
- function meaningful(r){return fields.some(f=>!['desconto','status'].includes(f)&&r.fields[f])||r.items.some(i=>i.desc||Number(i.value))||r.photos.length||r.defectPhotos.length||r.centroCustos?.notas||r.centroCustos?.itens?.some(x=>Number(x))||['pecas','maoObra','outras'].some(k=>Number(r.centroCustos?.[k]))}
- async function persist(){if(restoring||saving)return;try{const r=collect();if(!meaningful(r))return;await draftPut({record:r,updatedAt:new Date().toISOString()});dirty=true;message('Rascunho salvo automaticamente neste aparelho. Ainda não sincronizado.')}catch(e){message('Atenção: não foi possível guardar o rascunho: '+e.message)}}
- function schedule(){if(restoring||saving)return;dirty=true;message('Guardando rascunho...');clearTimeout(timer);timer=setTimeout(persist,650)}
- function imgLoad(src){return new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>resolve(im);im.onerror=()=>reject(new Error('Imagem não pôde ser aberta.'));im.src=src})}
- function encode(im,maxSide,quality){const c=document.createElement('canvas');const factor=Math.min(1,maxSide/Math.max(im.naturalWidth,im.naturalHeight));c.width=Math.max(1,Math.round(im.naturalWidth*factor));c.height=Math.max(1,Math.round(im.naturalHeight*factor));const ctx=c.getContext('2d');if(!ctx)throw new Error('Compressão de fotos indisponível.');ctx.fillStyle='#fff';ctx.fillRect(0,0,c.width,c.height);ctx.drawImage(im,0,0,c.width,c.height);return c.toDataURL('image/jpeg',quality)}
- async function compactOne(ph,maxSide=1600,quality=.78){if(!ph?.data)return;const im=await imgLoad(ph.data);const result=encode(im,maxSide,quality);if(result.length<ph.data.length)ph.data=result}
- async function compressAll(){const all=[...defectPhotos,...photos];for(const ph of all)await compactOne(ph);let r=collect();let size=new Blob([JSON.stringify(r)]).size;if(size<=TARGET)return;
-  for(const [side,quality] of [[1400,.68],[1100,.58],[850,.48],[650,.4]]){for(const ph of all)await compactOne(ph,side,quality);r=collect();size=new Blob([JSON.stringify(r)]).size;if(size<=TARGET)return}
-  if(size>LIMIT)throw new Error('Mesmo após a compressão, as fotos ultrapassam 8 MB. Remova algumas fotos ou divida o serviço em dois orçamentos.');
- }
- const oldAddPhotos=addPhotos;
- addPhotos=async function(e,group){const input=e.target;try{const list=Array.from(input.files||[]);for(const file of list){if(!file.type.startsWith('image/'))continue;const data=await new Promise((res,rej)=>{const fr=new FileReader();fr.onload=()=>res(fr.result);fr.onerror=()=>rej(fr.error);fr.readAsDataURL(file)});const ph={name:file.name,caption:file.name,data};await compactOne(ph);group.push(ph);renderPhotos();await persist()}message('Fotografias adicionadas e rascunho atualizado.')}catch(err){message('Erro na fotografia: '+err.message)}finally{input.value=''}};
- const originalRenderPhotos=renderPhotos;
- renderPhotos=function(){originalRenderPhotos();schedule()};
- const originalApply=apply;
- apply=function(r){restoring=true;try{originalApply(r);dirty=false;savedSnapshot=JSON.stringify(collect());message('Orçamento aberto. Alterações serão guardadas em rascunho.')}finally{restoring=false}};
- const originalSave=saveRecord;
- saveRecord=async function(){clearTimeout(timer);saving=true;try{message('Compactando fotos e sincronizando...');await compressAll();const result=await originalSave();dirty=false;savedSnapshot=JSON.stringify(collect());await draftClear();message('Orçamento sincronizado com Firebase. Rascunho local finalizado.');return result}catch(e){saving=false;await persist();throw e}finally{saving=false}};
- const newBtn=document.getElementById('new'), oldNew=newBtn.onclick;
- newBtn.onclick=async function(ev){clearTimeout(timer);if(dirty||meaningful(collect())){if(!confirm('O orçamento atual pode conter alterações não sincronizadas. Iniciar outro orçamento? O rascunho atual será apagado deste aparelho.'))return;}
-  // O botão original pede sua própria confirmação e limpa o centro de custos.
-  const before=JSON.stringify(collect());oldNew.call(this,ev);if(JSON.stringify(collect())!==before){await draftClear().catch(e=>message('Não foi possível apagar o rascunho: '+e.message));dirty=false;savedSnapshot='';message('Novo orçamento iniciado. O rascunho anterior foi descartado.')}};
- document.querySelector('main').addEventListener('input',e=>{if(e.target.closest('#g3CloudPanel,#savedCard')||e.target.id==='searchPlate')return;schedule()},true);
- document.querySelector('main').addEventListener('change',e=>{if(e.target.closest('#g3CloudPanel,#savedCard'))return;if(e.target.type==='file')return;schedule()},true);
- document.getElementById('items').addEventListener('click',()=>setTimeout(schedule,50));
- document.getElementById('addItem').addEventListener('click',()=>setTimeout(schedule,50));
- window.addEventListener('pagehide',()=>{if(dirty)persist()});
- (async()=>{try{const d=await draftGet();if(!d?.record||!meaningful(d.record)){message('Rascunho automático ativado neste aparelho.');return}const date=new Date(d.updatedAt).toLocaleString('pt-BR');if(confirm('Foi encontrado um rascunho de '+date+'. Recuperar agora?')){apply(d.record);dirty=true;message('Rascunho recuperado. Toque em Salvar orçamento para sincronizar.')}else{message('Rascunho anterior preservado neste aparelho.');}}catch(e){message('Rascunho automático indisponível: '+e.message)}})();
+ const boxes=[...root.querySelectorAll('input[type=checkbox]')];
+ const obs=document.getElementById('g3CheckObs');
+ const update=()=>document.getElementById('g3CheckProgress').textContent=boxes.filter(x=>x.checked).length+' de '+boxes.length+' verificações concluídas';
+ root.addEventListener('change',update);
+ const reset=()=>{boxes.forEach(x=>x.checked=false);obs.value='';update()};
+ const previousCollect=collect;
+ collect=function(){const r=previousCollect();r.checklistInternoG3={marcados:boxes.filter(x=>x.checked).map(x=>x.dataset.check),observacoes:obs.value};return r};
+ const previousApply=apply;
+ apply=function(r){previousApply(r);const data=r.checklistInternoG3||{};const selected=new Set(data.marcados||[]);boxes.forEach(x=>x.checked=selected.has(x.dataset.check));obs.value=data.observacoes||'';update()};
+ const newButton=document.getElementById('new');const previousNew=newButton.onclick;
+ newButton.onclick=function(e){const before=currentId;previousNew.call(this,e);if(currentId===null&&(before!==null||document.getElementById('cliente').value===''))reset()};
+ update();
 })();
 </script>
 </body></html>
