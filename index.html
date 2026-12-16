@@ -303,7 +303,40 @@ function addItem(desc='',val=''){
 function calc(){let sum=[...document.querySelectorAll('.value')].reduce((a,e)=>a+(Number(e.value)||0),0);let total=Math.max(0,sum-(Number($('desconto').value)||0));$('total').textContent=money(total);return total}
 $('addItem').onclick=()=>addItem();
 $('desconto').oninput=calc;
-async function addPhotos(e,group){for(const file of e.target.files){if(!file.type.startsWith('image/'))continue;const data=await new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(file)});group.push({name:file.name,caption:file.name,data});}renderPhotos();e.target.value=''}
+// Compactação automática: fotos da câmera, galeria e registros antigos.
+async function g3CompactarImagem(origem, larguraMax=1280, qualidade=.72){
+ const url=typeof origem==='string'?origem:URL.createObjectURL(origem);
+ try{
+  const img=await new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>resolve(im);im.onerror=()=>reject(new Error('Imagem não pôde ser lida.'));im.src=url});
+  const escala=Math.min(1,larguraMax/Math.max(img.naturalWidth,img.naturalHeight));
+  const canvas=document.createElement('canvas');
+  canvas.width=Math.max(1,Math.round(img.naturalWidth*escala));
+  canvas.height=Math.max(1,Math.round(img.naturalHeight*escala));
+  const ctx=canvas.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(img,0,0,canvas.width,canvas.height);
+  return canvas.toDataURL('image/jpeg',qualidade);
+ }finally{if(typeof origem!=='string')URL.revokeObjectURL(url)}
+}
+async function addPhotos(e,group){
+ const files=[...e.target.files];e.target.value='';if(!files.length)return;
+ const notice=$('notice');notice.textContent='Otimizando fotos automaticamente...';
+ let added=0,failed=0;
+ for(const file of files){if(!file.type.startsWith('image/'))continue;
+  try{const data=await g3CompactarImagem(file);group.push({name:file.name,caption:file.name,data});added++}
+  catch(err){failed++;console.warn('Falha ao processar foto',file.name,err)}
+ }
+ renderPhotos();notice.textContent=added+' foto(s) adicionada(s) e compactada(s).'+(failed?' '+failed+' foto(s) não puderam ser lidas.':'');
+}
+async function g3OtimizarFotosDoRegistro(r){
+ // Inclui fotos de orçamentos antigos e do checklist, antes do envio à nuvem.
+ for(const campo of ['photos','defectPhotos','arrivalPhotos']){
+  if(!Array.isArray(r[campo]))continue;
+  for(const foto of r[campo]){
+   if(!foto?.data||typeof foto.data!=='string')continue;
+   if(foto.data.length>250000){foto.data=await g3CompactarImagem(foto.data,1100,.64)}
+  }
+ }
+}
+
 $('fotos').onchange=e=>addPhotos(e,photos);
 $('fotosDefeito').onchange=e=>addPhotos(e,defectPhotos);
 function renderPhotoGroup(gridId,group){const g=$(gridId);g.innerHTML='';group.forEach((ph,i)=>{const d=document.createElement('div');d.className='photo';d.innerHTML=`<img src="${ph.data}" alt=""><label>Legenda</label><input value="${escapeHtml(ph.caption)}" data-i="${i}"><button class="danger no-print" data-del="${i}" style="margin-top:5px">Remover</button>`;g.appendChild(d)});g.querySelectorAll('input').forEach(e=>e.oninput=()=>group[Number(e.dataset.i)].caption=e.value);g.querySelectorAll('button').forEach(e=>e.onclick=()=>{group.splice(Number(e.dataset.del),1);renderPhotos()})}
@@ -376,14 +409,14 @@ async function gerarPDF(compartilhar=false,tipo="orcamento"){
   calc();
   const r=collect(),f=r.fields,doc=new window.jspdf.jsPDF({unit:'mm',format:'a4'});
   const W=210,M=15,maxW=W-2*M;let y=44;
-  const ink=[232,241,255],muted=[170,190,216],cyan=[0,207,255],purple=[157,112,255],green=[42,234,169];
+  const ink=[32,45,65],muted=[91,105,125],cyan=[0,112,170],purple=[106,76,176],green=[17,111,79];
   const rgb=c=>doc.setTextColor(...c);
   const pageBase=()=>{
-   doc.setFillColor(11,17,31);doc.rect(0,0,210,297,'F');
-   doc.setFillColor(17,27,47);doc.rect(0,0,210,40,'F');
+   doc.setFillColor(255,255,255);doc.rect(0,0,210,297,'F');
+   doc.setFillColor(246,249,253);doc.rect(0,0,210,40,'F');
    doc.setFillColor(...cyan);doc.rect(0,39,112,1.1,'F');
    doc.setFillColor(...purple);doc.rect(112,39,98,1.1,'F');
-   doc.setDrawColor(48,67,95);doc.line(15,287,195,287);
+   doc.setDrawColor(208,218,230);doc.line(15,287,195,287);
    rgb(muted);doc.setFont('helvetica','normal');doc.setFontSize(7);
    doc.text('MECÂNICA G3  |  DOCUMENTO DIGITAL',15,292);
    doc.text('Página '+doc.internal.getNumberOfPages(),195,292,{align:'right'});
@@ -403,7 +436,7 @@ async function gerarPDF(compartilhar=false,tipo="orcamento"){
    const lines=doc.splitTextToSize(String(value),maxW-8);
    const h=8+Math.max(1,lines.length)*4.3;
    next(h+1);
-   doc.setFillColor(19,30,51);doc.roundedRect(M,y,maxW,h,2,2,'F');
+   doc.setFillColor(246,249,253);doc.roundedRect(M,y,maxW,h,2,2,'F');
    rgb(cyan);doc.setFont('helvetica','bold');doc.setFontSize(8);
    doc.text(label.toUpperCase(),M+3,y+4);
    rgb(ink);doc.setFont('helvetica','normal');doc.setFontSize(9);
@@ -412,13 +445,13 @@ async function gerarPDF(compartilhar=false,tipo="orcamento"){
   };
   const section=t=>{
    next(16);y+=2;
-   doc.setFillColor(25,39,66);doc.roundedRect(M,y,maxW,10,2,2,'F');
+   doc.setFillColor(232,241,250);doc.roundedRect(M,y,maxW,10,2,2,'F');
    doc.setFillColor(...purple);doc.rect(M,y,2,10,'F');
    rgb(ink);doc.setFont('helvetica','bold');doc.setFontSize(10);
    doc.text(t,M+5,y+6.7);y+=13;
   };
   // Cabeçalho comum aos dois documentos. A conversão evita falhas com PNG no jsPDF.
-  doc.setFillColor(17,27,47);doc.rect(0,0,W,39,'F');
+  doc.setFillColor(246,249,253);doc.rect(0,0,W,39,'F');
   rgb(cyan);doc.setFont('helvetica','bold');doc.setFontSize(17);
   doc.text('MECÂNICA G3',M,10);
   rgb(ink);doc.setFont('helvetica','normal');doc.setFontSize(7.4);
@@ -435,7 +468,7 @@ async function gerarPDF(compartilhar=false,tipo="orcamento"){
   const qr=await imagemParaJpeg(qrSrc);
   doc.setFillColor(255,255,255);doc.roundedRect(122,5,29,29,2,2,'F');
   doc.addImage(qr.data,'JPEG',124,7,25,25);
-  doc.setFont('helvetica','bold');doc.setFontSize(8.1);doc.setTextColor(255,255,255);
+  doc.setFont('helvetica','bold');doc.setFontSize(8.1);doc.setTextColor(...ink);
   doc.text('PAGUE POR PIX',155,9);
   doc.setFont('helvetica','normal');doc.setFontSize(6.5);
   doc.text('Recebedor:',155,14);
@@ -467,13 +500,13 @@ async function gerarPDF(compartilhar=false,tipo="orcamento"){
     const top=y;
     prepared.slice(i,i+2).forEach((v,j)=>{
      const x=M+j*92;
-     doc.setFillColor(19,30,51);doc.setDrawColor(...cyan);
+     doc.setFillColor(246,249,253);doc.setDrawColor(...cyan);
      doc.setLineWidth(.3);doc.roundedRect(x,top,88,boxH,2,2,'FD');
      doc.setFillColor(255,255,255);doc.roundedRect(x+3,top+3,82,photoH,1,1,'F');
      const scale=Math.min(82/v.im.width,photoH/v.im.height);
      const iw=v.im.width*scale,ih=v.im.height*scale;
      doc.addImage(v.im.data,'JPEG',x+(88-iw)/2,top+3+(photoH-ih)/2,iw,ih);
-     doc.setDrawColor(60,85,122);doc.line(x+3,top+40,x+85,top+40);
+     doc.setDrawColor(200,214,227);doc.line(x+3,top+40,x+85,top+40);
      rgb(ink);doc.setFont('helvetica','bold');doc.setFontSize(7.5);
      const caption=doc.splitTextToSize(v.ph.caption||v.ph.name||('Foto '+(i+j+1)),80).slice(0,2);
      caption.forEach((t,k)=>doc.text(t,x+4,top+44+k*3.5));
@@ -498,7 +531,7 @@ async function gerarPDF(compartilhar=false,tipo="orcamento"){
    }y+=1;
   }
   line('Desconto (R$)',f.desconto);next(19);
-  doc.setFillColor(17,56,54);doc.roundedRect(M,y-6,maxW,17,3,3,'F');
+  doc.setFillColor(226,246,237);doc.roundedRect(M,y-6,maxW,17,3,3,'F');
   rgb(green);doc.setFont('helvetica','bold');doc.setFontSize(15);
   doc.text('TOTAL: '+money(r.total).replace(/\u00a0/g,' '),M+5,y+5);y+=19;
   await imageGroup('FOTOS APÓS O SERVIÇO EXECUTADO',r.photos);
@@ -650,8 +683,15 @@ const G3_FIREBASE_CONFIG = {
  saveRecord=async function(){
    requireLogin();
    const r=collect();
-   const encoded=JSON.stringify(r);
-   if(new Blob([encoded]).size>8*1024*1024)throw new Error('Orçamento com fotos muito grandes (limite de 8 MB). Reduza as fotos antes de salvar.');
+   inform('Otimizando fotos e preparando o orçamento...');
+   await g3OtimizarFotosDoRegistro(r);
+   // Redução adicional automática quando o orçamento possui muitas imagens.
+   if(new Blob([JSON.stringify(r)]).size>8*1024*1024){
+    for(const campo of ['photos','defectPhotos','arrivalPhotos']){
+     for(const foto of (r[campo]||[]))if(foto?.data)foto.data=await g3CompactarImagem(foto.data,800,.48);
+    }
+   }
+   if(new Blob([JSON.stringify(r)]).size>8*1024*1024)throw new Error('Este orçamento contém imagens demais para salvar de uma vez. Remova algumas fotos ou divida o registro.');
    await db.ref('oficinas/'+user.uid+'/orcamentos/'+r.id).set(r);
    currentId=r.id;inform('Orçamento sincronizado com os três celulares.');
  };
